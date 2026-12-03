@@ -140,7 +140,6 @@ function Hero() {
             <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
               {profile.links.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}
               <CopyButton size="small" variant="contained" text={profile.email} />
-              <CopyButton size="small" variant="outlined" text={profile.phone} />
               <Button size="small" variant="outlined" href="#print">PDF 버전</Button>
             </Stack>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
@@ -425,7 +424,6 @@ function SkillsContact() {
         <Typography variant="h4" sx={{ mb: 3 }}>함께 일할 기회를 찾고 있습니다</Typography>
         <Stack direction="row" sx={{ justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
           <CopyButton variant="contained" size="large" text={profile.email} />
-          <CopyButton variant="outlined" size="large" text={profile.phone} />
           <Button variant="outlined" size="large" href="#print">PDF 버전</Button>
           {profile.links.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}
         </Stack>

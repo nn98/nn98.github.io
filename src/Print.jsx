@@ -92,7 +92,7 @@ export default function Print() {
             <h1>{profile.name}</h1>
             <div className="role">{profile.roles[0]}</div>
             <div className="contact">
-              <span>{profile.email}</span><span>{profile.phone}</span>
+              <span>{profile.email}</span>
               <a href={SITE}>nn98.github.io</a>
               {profile.links.map(([l, u]) => <a key={l} href={u}>{u.replace('https://', '')}</a>)}
             </div>
