@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, Fragment } from 'react'
 import {
-  Avatar, Box, Button, Card, CardActionArea, Chip, Collapse, CssBaseline, Divider, Link,
-  List, ListItemButton, Paper, Stack, Tab, Tabs, ThemeProvider, Tooltip, Typography, createTheme, useMediaQuery,
+  Avatar, Box, Button, IconButton, Card, CardActionArea, Chip, Collapse, CssBaseline, Divider, Link,
+  List, ListItemButton, Paper, Stack, Tab, Tabs, ThemeProvider, Tooltip, Typography, createTheme, useColorScheme, useMediaQuery,
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded'
@@ -13,12 +13,30 @@ import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRound
 import KeyboardArrowUpRounded from '@mui/icons-material/KeyboardArrowUpRounded'
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded'
 import CheckRounded from '@mui/icons-material/CheckRounded'
+import LightModeRounded from '@mui/icons-material/LightModeRounded'
+import DarkModeRounded from '@mui/icons-material/DarkModeRounded'
 import { experiences, projects, IMG } from './data.js'
 import { profile, awards, olderProjects, diagrams, skillGroups, projectResume, woowaResume } from './content.js'
 
 // 이력서 PDF 문구를 기존 데이터에 덮어 합친다
 const exps = experiences.map(e => e.title.startsWith('우아한테크코스') ? { ...e, ...woowaResume } : e)
 const projs = projects.map(p => ({ ...p, ...projectResume[p.title] }))
+
+// 처음은 기기 설정을 따르고, 누르면 라이트/다크를 바꿔 기억한다(MUI가 localStorage에 둔다)
+function ModeToggle() {
+  const { mode, systemMode, setMode } = useColorScheme()
+  if (!mode) return null
+  const dark = (mode === 'system' ? systemMode : mode) === 'dark'
+  return (
+    <Tooltip title={dark ? '라이트 모드' : '다크 모드'}>
+      <IconButton aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'} onClick={() => setMode(dark ? 'light' : 'dark')}
+        sx={{ position: 'fixed', zIndex: 1200, right: 16, top: { md: 16 }, bottom: { xs: 16, md: 'auto' },
+          bgcolor: 'background.paper', border: 1, borderColor: 'divider', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }}>
+        {dark ? <LightModeRounded /> : <DarkModeRounded />}
+      </IconButton>
+    </Tooltip>
+  )
+}
 
 const theme = createTheme({
   colorSchemes: {
@@ -544,6 +562,7 @@ export default function App() {
   return (
     <ThemeProvider theme={theme} defaultMode="system">
       <CssBaseline />
+      <ModeToggle />
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, height: '100dvh' }}>
         {wide && (
           <Box component="nav" aria-label="목차" sx={{ width: 200, flexShrink: 0, borderRight: 1, borderColor: 'divider', py: 5, px: 2, display: 'flex', flexDirection: 'column' }}>
