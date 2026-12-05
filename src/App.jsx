@@ -66,10 +66,14 @@ const theme = createTheme({
   },
 })
 
+// 프로젝트는 하나씩 하위 페이지로 둔다. 좌측 목차에서 바로 넘어간다
 const SECTIONS = [
-  ['profile', 'Profile'], ['experience', 'Experience'], ['projects', 'Projects'], ['architecture', 'Architecture'],
-  ['awards', 'Awards'], ['skills', 'Skills & Contact'],
+  ['profile', 'Profile'],
+  ...projs.map((p, n) => [`project-${n}`, p.title.split(' ')[0], 'Projects']),
+  ['experience', 'Experience'], ['awards', 'Awards'], ['skills', 'Skills & Contact'],
 ]
+// 아키텍처 그림은 이름 앞머리가 같은 프로젝트 안에 붙인다
+const diagramsOf = p => diagrams.filter(d => d.title.startsWith(p.title.split(' ')[0]))
 
 // 넓게 띄운 카드 격자: 칸이 좁아 글자가 잘리지 않게 최소 폭을 둔다
 const grid = (min, gap = 2) => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))`, gap })
@@ -134,12 +138,6 @@ function ExtLink({ href, children }) {
 }
 
 function Hero() {
-  const [r, setR] = useState(0)
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => setR(x => (x + 1) % profile.roles.length), 3200)
-    return () => clearInterval(t)
-  }, [])
   return (
     <Section id="profile">
       <Stack spacing={4} sx={{ minHeight: '100%', justifyContent: 'center' }}>
@@ -150,7 +148,10 @@ function Hero() {
               <Box>
                 <Chip label="구직 중" color="primary" size="small" variant="outlined" sx={{ mb: 1 }} />
                 <Typography variant="h1" sx={{ fontSize: { xs: 44, md: 60 } }}>{profile.name}</Typography>
-                <Typography variant="h5" color="primary" sx={{ minHeight: '1.5em', fontWeight: 600, fontSize: { xs: 19, sm: 24 } }}>{profile.roles[r]}</Typography>
+                <Typography variant="h5" color="primary" sx={{ fontWeight: 700, fontSize: { xs: 19, sm: 24 } }}>{profile.roles[0]}</Typography>
+                <Stack direction="row" sx={{ flexWrap: 'wrap', gap: .75, mt: 1 }}>
+                  {profile.roles.slice(1).map(x => <Chip key={x} label={x} size="small" sx={{ bgcolor: soft, fontWeight: 600 }} />)}
+                </Stack>
               </Box>
             </Stack>
             <Typography sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, lineHeight: 1.45 }}>{profile.tagline}</Typography>
@@ -275,28 +276,16 @@ function Trouble({ t }) {
   )
 }
 
-function Projects() {
-  const [i, setI] = useState(0)
+function Project({ p, n }) {
   const [open, setOpen] = useState(false)
-  const p = projs[i]
-  const pick = n => { setI(n); setOpen(false) }
+  const ds = diagramsOf(p)
   return (
-    <Section id="projects" title="프로젝트" eyebrow="Projects">
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} sx={{ alignItems: 'flex-start' }}>
-        <Stack spacing={1.5} sx={{ width: { xs: '100%', md: 260 }, flexShrink: 0, position: { md: 'sticky' }, top: 0 }}>
-          {projs.map((x, n) => (
-            <Card key={x.title} sx={{ borderColor: n === i ? 'primary.main' : undefined, borderWidth: n === i ? 2 : 1 }}>
-              <CardActionArea onClick={() => pick(n)} sx={{ display: 'flex', justifyContent: 'flex-start', gap: 1.5, p: 1.5 }}>
-                <Box component="img" src={IMG[x.shots[0][0]]} alt="" sx={{ width: 56, height: 56, objectFit: 'cover', objectPosition: 'top', borderRadius: 2, flexShrink: 0 }} />
-                <Box><Typography sx={{ fontWeight: 700 }}>{x.title}</Typography><Typography variant="body2" color="text.secondary">{x.summary}</Typography></Box>
-              </CardActionArea>
-            </Card>
-          ))}
-        </Stack>
+    <Section id={`project-${n}`} title={p.title} eyebrow={`Project ${String(n + 1).padStart(2, '0')}`}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} sx={{ alignItems: 'flex-start' }}>
+        <Box component="img" src={IMG[p.shots[0][0]]} alt="" sx={{ display: { xs: 'none', lg: 'block' }, width: 220, flexShrink: 0, borderRadius: 3, border: 1, borderColor: 'divider', position: 'sticky', top: 0 }} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {p.headline && <Typography color="primary" sx={{ fontWeight: 700, fontSize: 17 }}>{p.headline}</Typography>}
-          <Typography variant="h3" sx={{ fontSize: { xs: 28, md: 38 } }}>{p.title}</Typography>
-          <Typography sx={{ fontSize: 19, fontWeight: 600 }}>{p.summary}</Typography>
+          <Typography sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, mt: .5 }}>{p.summary}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{p.period} · {p.team}</Typography>
           {p.overview && <Typography sx={{ mt: 1 }}>{p.overview}</Typography>}
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1.5 }}>{p.links.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}</Stack>
@@ -307,6 +296,7 @@ function Projects() {
             <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>핵심</Typography>
             <Box sx={{ fontSize: 16, lineHeight: 1.75 }}><Bullets xs={p.highlights} /></Box>
           </Box>}
+          {ds.length > 0 && <Box sx={{ mt: 4 }}><Blk title="아키텍처"><Diagrams ds={ds} /></Blk></Box>}
 
           {/* 기본은 접어 두고 필요할 때 펼친다 */}
           <Collapse in={open}>
@@ -365,16 +355,16 @@ function Node({ n: [t, s, key] }) {
   )
 }
 
-function Architecture() {
+function Diagrams({ ds }) {
   const [i, setI] = useState(0)
-  const d = diagrams[i]
+  const d = ds[Math.min(i, ds.length - 1)]
   return (
-    <Section id="architecture" title="아키텍처" eyebrow="Architecture">
-      <Tabs value={i} onChange={(_, v) => setI(v)} variant="scrollable" sx={{ mb: 3 }}>
-        {diagrams.map(x => <Tab key={x.title} label={x.title} sx={{ fontSize: 16 }} />)}
-      </Tabs>
-      <Typography sx={{ fontSize: 18, mb: 4 }}>{d.desc}</Typography>
-      <Stack spacing={4}>
+    <Box>
+      {ds.length > 1 && <Tabs value={i} onChange={(_, v) => setI(v)} variant="scrollable" sx={{ mb: 2 }}>
+        {ds.map(x => <Tab key={x.title} label={x.title} sx={{ fontSize: 15 }} />)}
+      </Tabs>}
+      <Typography sx={{ fontSize: 16, mb: 3 }}>{d.desc}</Typography>
+      <Stack spacing={3}>
         {d.flows.map(f => (
           <Stack key={f.label} direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'center' } }}>
             <Typography variant="overline" color="primary" sx={{ width: 56, flexShrink: 0, fontSize: 14, fontWeight: 700 }}>{f.label}</Typography>
@@ -390,7 +380,7 @@ function Architecture() {
           </Stack>
         ))}
       </Stack>
-    </Section>
+    </Box>
   )
 }
 
@@ -568,9 +558,12 @@ export default function App() {
           <Box component="nav" aria-label="목차" sx={{ width: 200, flexShrink: 0, borderRight: 1, borderColor: 'divider', py: 5, px: 2, display: 'flex', flexDirection: 'column' }}>
             <Typography sx={{ fontWeight: 800, fontSize: 20, px: 1.5, mb: 3 }}>김윤서</Typography>
             <List disablePadding>
-              {SECTIONS.map(([id, label]) => (
-                <ListItemButton key={id} selected={active === id} onClick={() => jump(id)}
-                  sx={{ borderRadius: 2, mb: .5, '&.Mui-selected': { color: 'primary.main', fontWeight: 700 } }}>{label}</ListItemButton>
+              {SECTIONS.map(([id, label, group], k) => (
+                <Fragment key={id}>
+                  {group && SECTIONS[k - 1]?.[2] !== group && <Typography variant="overline" color="text.secondary" sx={{ display: 'block', px: 1.5, mt: 1 }}>{group}</Typography>}
+                  <ListItemButton selected={active === id} onClick={() => jump(id)}
+                    sx={{ borderRadius: 2, mb: .5, pl: group ? 3 : 1.5, '&.Mui-selected': { color: 'primary.main', fontWeight: 700 } }}>{label}</ListItemButton>
+                </Fragment>
               ))}
             </List>
             <Typography variant="caption" color="text.secondary" sx={{ mt: 'auto', px: 1.5 }}>{cur + 1} / {SECTIONS.length}</Typography>
@@ -589,7 +582,7 @@ export default function App() {
             transform: `translate3d(0, ${-(h ? cur * h : track.current?.children[cur]?.offsetTop ?? 0)}px, 0)`, transition: 'transform .6s cubic-bezier(.22, .8, .3, 1)', willChange: 'transform',
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}>
-            <Hero /><Experience wide={wide} /><Projects /><Architecture /><Awards /><SkillsContact />
+            <Hero />{projs.map((p, n) => <Project key={p.title} p={p} n={n} />)}<Experience wide={wide} /><Awards /><SkillsContact />
           </Box>
           {wide && cur < SECTIONS.length - 1 && <PageArrow dir={1} hint={hint} onClick={() => go(cur + 1)} />}
         </Box>
