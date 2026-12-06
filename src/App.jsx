@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, Fragment } from 'react'
 import {
-  Avatar, Box, Button, IconButton, Card, CardActionArea, Chip, Collapse, CssBaseline, Divider, Link,
+  Avatar, Box, Button, ButtonBase, Dialog, IconButton, Card, CardActionArea, Chip, Collapse, CssBaseline, Divider, Link,
   List, ListItemButton, Paper, Stack, Tab, Tabs, ThemeProvider, Tooltip, Typography, createTheme, useColorScheme, useMediaQuery,
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
@@ -15,6 +15,11 @@ import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded'
 import CheckRounded from '@mui/icons-material/CheckRounded'
 import LightModeRounded from '@mui/icons-material/LightModeRounded'
 import DarkModeRounded from '@mui/icons-material/DarkModeRounded'
+import ZoomInRounded from '@mui/icons-material/ZoomInRounded'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded'
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded'
+import LaunchRounded from '@mui/icons-material/LaunchRounded'
 import { experiences, projects, IMG } from './data.js'
 import { profile, awards, olderProjects, diagrams, skillGroups, projectResume, woowaResume } from './content.js'
 
@@ -162,13 +167,14 @@ function Hero() {
               <Button size="small" variant="outlined" href="#print">PDF 버전</Button>
             </Stack>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
-              <Card sx={{ borderRadius: '16px' }}>
+              <Card sx={{ borderRadius: '16px', border: 2, borderColor: 'primary.main', boxShadow: 3 }}>
                 <CardActionArea href={profile.service.url} target="_blank" rel="noopener" sx={{ p: { xs: 2, md: 2.5 }, height: '100%' }}>
                   <Typography variant="overline" color="primary" sx={{ fontWeight: 700, lineHeight: 1.6 }}>운영 중인 서비스</Typography>
-                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, md: 28 }, lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: .5 }}>
-                    {profile.service.name}<OpenInNewRounded fontSize="small" color="primary" />
-                  </Typography>
+                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, md: 28 }, lineHeight: 1.15 }}>{profile.service.name}</Typography>
                   <Typography color="text.secondary" sx={{ mt: .75, fontSize: 14 }}>{profile.service.desc}</Typography>
+                  <Box sx={{ mt: 1.25, display: 'inline-flex', alignItems: 'center', gap: .5, px: 1.5, py: .5, borderRadius: 999, bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 700, fontSize: 14 }}>
+                    바로가기<LaunchRounded sx={{ fontSize: 16 }} />
+                  </Box>
                 </CardActionArea>
               </Card>
               <Stat n={profile.users[0]} l={profile.users[1]} big />
@@ -276,20 +282,90 @@ function Trouble({ t }) {
   )
 }
 
+// 화면 캡처를 눌러 크게 본다. 좌우 화살표 키와 버튼으로 넘기고, 사진이나 바깥을 누르면 닫는다
+function Lightbox({ shots, i, setI }) {
+  const n = shots.length, open = i !== null
+  const step = d => setI(x => (x + d + n) % n)
+  useEffect(() => {
+    if (!open) return
+    const k = e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1) }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  })
+  if (!open) return null
+  const [k, c] = shots[i]
+  const nav = { position: 'absolute', top: '50%', translate: '0 -50%', color: '#fff', bgcolor: 'rgba(0,0,0,.45)', '&:hover': { bgcolor: 'rgba(0,0,0,.7)' } }
+  return (
+    <Dialog open onClose={() => setI(null)} maxWidth={false} aria-label="화면 크게 보기"
+      slotProps={{ paper: { sx: { bgcolor: 'transparent', backgroundImage: 'none', boxShadow: 'none', border: 0, m: 1, overflow: 'visible' } }, backdrop: { sx: { bgcolor: 'rgba(0,0,0,.85)' } } }}>
+      <Box sx={{ position: 'relative' }}>
+        <Box component="img" src={IMG[k]} alt={c} onClick={() => setI(null)}
+          sx={{ display: 'block', maxWidth: '94vw', maxHeight: 'calc(100dvh - 96px)', borderRadius: 2, cursor: 'zoom-out', mx: 'auto' }} />
+        <Typography align="center" sx={{ color: '#fff', mt: 1, fontSize: 15 }}>{c}{n > 1 && ` · ${i + 1} / ${n}`}</Typography>
+        {n > 1 && <>
+          <IconButton aria-label="이전 화면" onClick={() => step(-1)} sx={{ ...nav, left: { xs: 4, md: -56 } }}><ChevronLeftRounded fontSize="large" /></IconButton>
+          <IconButton aria-label="다음 화면" onClick={() => step(1)} sx={{ ...nav, right: { xs: 4, md: -56 } }}><ChevronRightRounded fontSize="large" /></IconButton>
+        </>}
+        <IconButton aria-label="닫기" onClick={() => setI(null)} sx={{ ...nav, top: 8, translate: 'none', right: 8 }}><CloseRounded /></IconButton>
+      </Box>
+    </Dialog>
+  )
+}
+
+// 누르면 크게 보는 캡처. 크게 보기 표시는 늘 띄워 둔다
+function Shot({ k, c, onClick, sx, imgSx, hint }) {
+  return (
+    <ButtonBase onClick={onClick} aria-label={`${c} 크게 보기`} focusRipple
+      sx={{ display: 'block', position: 'relative', borderRadius: 3, overflow: 'hidden', border: 1, borderColor: 'divider', cursor: 'zoom-in',
+        '& img': { transition: 'transform .3s' }, '&:hover img': { transform: 'scale(1.03)' }, ...sx }}>
+      <Box component="img" src={IMG[k]} alt={c} loading="lazy" sx={{ display: 'block', ...imgSx }} />
+      <Chip icon={<ZoomInRounded />} label={hint ?? '크게 보기'} size="small"
+        sx={{ position: 'absolute', right: 8, bottom: 8, bgcolor: 'rgba(0,0,0,.65)', color: '#fff', fontWeight: 600, '& .MuiChip-icon': { color: '#fff' } }} />
+    </ButtonBase>
+  )
+}
+
 function Project({ p, n }) {
   const [open, setOpen] = useState(false)
+  const [zoom, setZoom] = useState(null)
   const ds = diagramsOf(p)
+  // 서비스 링크는 따로 크게 꺼내고, 저장소와 문서 링크는 작은 버튼으로 둔다
+  const svc = p.links.find(([l]) => l === '서비스')
+  const rest = p.links.filter(l => l !== svc)
+  const name = p.title.split(' ')[0]
   return (
     <Section id={`project-${n}`} title={p.title} eyebrow={`Project ${String(n + 1).padStart(2, '0')}`}>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} sx={{ alignItems: 'flex-start' }}>
-        <Box component="img" src={IMG[p.shots[0][0]]} alt="" sx={{ display: { xs: 'none', lg: 'block' }, width: 220, flexShrink: 0, borderRadius: 3, border: 1, borderColor: 'divider', position: 'sticky', top: 0 }} />
+      <Lightbox shots={p.shots} i={zoom} setI={setZoom} />
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} sx={{ alignItems: { xs: 'stretch', md: 'flex-start' } }}>
+        <Stack spacing={1.25} sx={{ display: { xs: 'none', lg: 'flex' }, width: { lg: 300, xl: 360 }, flexShrink: 0, position: 'sticky', top: 0 }}>
+          <Shot k={p.shots[0][0]} c={p.shots[0][1]} onClick={() => setZoom(0)} hint={`크게 보기 · ${p.shots.length}장`}
+            imgSx={{ width: '100%', maxHeight: 'calc(var(--page-h, 100dvh) - 380px)', objectFit: 'cover', objectPosition: 'top' }} />
+          {p.shots.length > 1 && <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${p.shots.length - 1}, minmax(0, 1fr))`, gap: 1 }}>
+            {p.shots.slice(1).map(([k, c], j) => (
+              <ButtonBase key={k} onClick={() => setZoom(j + 1)} aria-label={`${c} 크게 보기`}
+                sx={{ borderRadius: 2, overflow: 'hidden', border: 1, borderColor: 'divider', cursor: 'zoom-in', height: 80 }}>
+                <Box component="img" src={IMG[k]} alt={c} loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+              </ButtonBase>
+            ))}
+          </Box>}
+          {svc && <Button fullWidth variant="contained" size="large" href={svc[1]} target="_blank" rel="noopener" endIcon={<LaunchRounded />}
+            sx={{ py: 1.25, fontSize: 16, fontWeight: 800, borderRadius: 999, boxShadow: 3 }}>{name} 바로가기</Button>}
+        </Stack>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {p.headline && <Typography color="primary" sx={{ fontWeight: 700, fontSize: 17 }}>{p.headline}</Typography>}
           <Typography sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, mt: .5 }}>{p.summary}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{p.period} · {p.team}</Typography>
           {p.overview && <Typography sx={{ mt: 1 }}>{p.overview}</Typography>}
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1.5 }}>{p.links.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}</Stack>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: `repeat(${p.metrics.length}, minmax(0, 1fr))` }, gap: 2, my: 3 }}>{p.metrics.map(([n, l]) => <Stat key={l} n={n} l={l} />)}</Box>
+          <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.5 }}>
+            {svc && <Button variant="contained" size="large" href={svc[1]} target="_blank" rel="noopener" endIcon={<LaunchRounded />}
+              sx={{ px: 3, fontSize: 16, fontWeight: 800, borderRadius: 999, boxShadow: 3 }}>{name} 서비스 바로가기</Button>}
+            {rest.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}
+          </Stack>
+          {/* 넓은 화면은 왼쪽에 캡처가 붙는다. 좁은 화면은 여기서 가로로 넘겨 본다 */}
+          <Stack direction="row" spacing={1.5} sx={{ display: { lg: 'none' }, overflowX: 'auto', mt: 2, pb: 1 }}>
+            {p.shots.map(([k, c], j) => <Shot key={k} k={k} c={c} onClick={() => setZoom(j)} sx={{ flexShrink: 0 }} imgSx={{ height: 260 }} />)}
+          </Stack>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 2, my: 3 }}>{p.metrics.map(([n, l]) => <Stat key={l} n={n} l={l} />)}</Box>
           <Typography sx={{ fontSize: 16, lineHeight: 1.75 }}><Rich text={p.description} /></Typography>
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: .75, mt: 2 }}>{p.tech.map(t => <Chip key={t} label={t} size="small" />)}</Stack>
           {p.highlights && <Box sx={{ mt: 3, p: { xs: 2, md: 3 }, borderRadius: '16px', bgcolor: soft }}>
@@ -310,9 +386,9 @@ function Project({ p, n }) {
               </Blk>}
               <Blk title="화면">
                 <Stack direction="row" spacing={1.5} sx={{ overflowX: 'auto', pb: 1 }}>
-                  {p.shots.map(([k, c]) => <Box key={k} component="figure" sx={{ m: 0, flexShrink: 0 }}>
-                    <Box component="img" src={IMG[k]} alt={c} loading="lazy" sx={{ height: 360, borderRadius: 2, border: 1, borderColor: 'divider' }} />
-                    <Typography component="figcaption" variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 220 }}>{c}</Typography>
+                  {p.shots.map(([k, c], j) => <Box key={k} component="figure" sx={{ m: 0, flexShrink: 0 }}>
+                    <Shot k={k} c={c} onClick={() => setZoom(j)} imgSx={{ height: { xs: 360, md: 480 } }} />
+                    <Typography component="figcaption" variant="body2" color="text.secondary" sx={{ display: 'block', maxWidth: 280, mt: .75 }}>{c}</Typography>
                   </Box>)}
                 </Stack>
               </Blk>
@@ -510,6 +586,8 @@ function usePager(box, track, enabled) {
       if (Math.abs(dy) > 40 && !s.inner[Math.sign(dy)]) go(s.cur + Math.sign(dy))
     }
     const key = e => {
+      // 크게 보기 창이 열려 있으면 뒤 페이지를 넘기지 않는다
+      if (document.querySelector('[role="dialog"]')) return
       const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
       if (d && !canInner(document.activeElement, d)) { e.preventDefault(); go(s.cur + d) }
     }
