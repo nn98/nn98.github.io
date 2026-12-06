@@ -1,5 +1,6 @@
 // 제출용 PDF 화면(#print). 웹과 같은 content.js, data.js를 읽고, A4 한 장마다 내용이 끝나게 나눈다.
-// 브라우저 인쇄(PDF로 저장)로 내보낸다. 장이 넘치면 화면에서 빨간 테두리로 보인다
+// 브라우저 인쇄(PDF로 저장)로 내보낸다. 장이 넘치면 화면에서 빨간 테두리로 보인다.
+// 넘치면 글자를 줄이지 말고 장을 나눈다(가독성 우선, 2026-12-06)
 import { useEffect, useRef } from 'react'
 import { experiences, projects, IMG } from './data.js'
 import { profile, awards, olderProjects, diagrams, skillGroups, projectResume, woowaResume } from './content.js'
@@ -9,6 +10,7 @@ const SE = proj('SaveEats')
 const TB = proj('Turbom (터봄)')
 const [woowa, baton, ta] = experiences
 const SITE = 'https://nn98.github.io/'
+const TOTAL = 8
 
 // **굵게**, `코드`, [글자](주소)만 살린다
 function R({ t }) {
@@ -26,7 +28,7 @@ function Page({ n, label, children }) {
     <section className="page">
       <header className="ph"><span>{label}</span><span>김윤서 · Server Developer</span></header>
       <div className="body">{children}</div>
-      <footer className="pf"><span>{SITE}</span><span>{n} / 6</span></footer>
+      <footer className="pf"><span>{SITE}</span><span>{n} / {TOTAL}</span></footer>
     </section>
   )
 }
@@ -130,10 +132,6 @@ export default function Print() {
         ))}
         <h3>수상</h3>
         <div className="awards">{awards.map(([d, name, sub, prize]) => <div key={name}><span>{d}</span><div><b>{name}</b><small>{sub}</small></div><strong>{prize}</strong></div>)}</div>
-        <h3>이전 프로젝트</h3>
-        <div className="g3">{olderProjects.map(o => (
-          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><p className="muted">{o.tech.join(', ')}</p></div>
-        ))}</div>
       </Page>
 
       {/* 3. SaveEats 개요: 무엇을, 얼마나, 어떻게 */}
@@ -144,38 +142,43 @@ export default function Print() {
         <p>{SE.description}</p>
         <h3>핵심</h3>
         <Bul xs={SE.highlights} />
-        <h3>아키텍처</h3>
-        <p className="muted">{diagrams[0].desc}</p>
-        {diagrams[0].flows.map(f => <Flow key={f.label} f={f} />)}
         <div className="shots">{SE.shots.map(([k, c]) => <figure key={k}><img src={IMG[k]} alt="" /><figcaption>{c}</figcaption></figure>)}</div>
         <Chips xs={SE.tech} />
         <div className="links">{SE.links.slice(0, 4).map(([l, u]) => <a key={l} href={u}>{l}</a>)}</div>
       </Page>
 
-      {/* 4. SaveEats 결정과 근거: 목표, 시도, 상세 */}
-      <Page n={4} label="Project · SaveEats · 결정과 근거">
-        <ProjectHead p={SE} sub="목표, 시도, 결정의 근거" />
+      {/* 4. SaveEats 목표와 시도, 아키텍처 */}
+      <Page n={4} label="Project · SaveEats · 목표와 구조">
+        <ProjectHead p={SE} sub="목표, 시도, 아키텍처" />
         <div className="g2">
           <div><h3 className="first">목표</h3><Bul xs={SE.goal} /></div>
           <div><h3 className="first">시도</h3><Bul xs={SE.attempt} /></div>
         </div>
-        <h3>상세</h3>
-        <Topics xs={SE.details} />
-      </Page>
-
-      {/* 5. SaveEats 트러블슈팅 */}
-      <Page n={5} label="Project · SaveEats · 트러블슈팅">
-        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 중 4건, 나머지는 웹에`} />
-        <div className="trs">{SE.troubleshooting.slice(0, 4).map(t => <Trouble key={t.issue} t={t} />)}</div>
+        <h3>아키텍처</h3>
+        <p className="muted">{diagrams[0].desc}</p>
+        {diagrams[0].flows.map(f => <Flow key={f.label} f={f} />)}
         <h3>할인 판정 모델</h3>
         <p className="muted">{diagrams[1].desc}</p>
         {diagrams[1].flows.map(f => <Flow key={f.label} f={f} />)}
+      </Page>
+
+      {/* 5. SaveEats 결정의 근거 */}
+      <Page n={5} label="Project · SaveEats · 결정의 근거">
+        <ProjectHead p={SE} sub="결정의 근거" />
+        <h3 className="first">상세</h3>
+        <Topics xs={SE.details} />
+      </Page>
+
+      {/* 6. SaveEats 트러블슈팅 */}
+      <Page n={6} label="Project · SaveEats · 트러블슈팅">
+        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 중 4건, 나머지는 웹에`} />
+        <div className="trs">{SE.troubleshooting.slice(0, 4).map(t => <Trouble key={t.issue} t={t} />)}</div>
         <h3>릴리즈 노트</h3>
         <div className="logs">{SE.logs.map(([d, t]) => <div key={d}><span>{d}</span>{t}</div>)}</div>
       </Page>
 
-      {/* 6. Turbom: 한 장에 개요부터 트러블슈팅까지 */}
-      <Page n={6} label="Project · Turbom">
+      {/* 7. Turbom 개요 */}
+      <Page n={7} label="Project · Turbom">
         <ProjectHead p={TB} sub={TB.headline} />
         <p><b>{TB.overview}</b></p>
         <Stats xs={TB.metrics} />
@@ -183,14 +186,23 @@ export default function Print() {
         <Bul xs={TB.highlights} />
         <h3>도메인 모델</h3>
         {diagrams[2].flows.map(f => <Flow key={f.label} f={f} />)}
-        <h3>결정의 근거</h3>
-        <div className="g3">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
         <div className="g2">
           <div><h3 className="first">목표</h3><Bul xs={TB.goal} /></div>
           <div><h3 className="first">시도</h3><Bul xs={TB.attempt} /></div>
         </div>
-        <Chips xs={TB.tech} />
+      </Page>
+
+      {/* 8. Turbom 결정의 근거와 이전 프로젝트 */}
+      <Page n={8} label="Project · Turbom · 이전 프로젝트">
+        <ProjectHead p={TB} sub="결정의 근거" />
+        <div className="g2">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
+        {/* 칩이 장 바닥으로 밀리지 않게 감싼다 */}
+        <div><Chips xs={TB.tech} /></div>
         <div className="links">{TB.links.map(([l, u]) => <a key={l} href={u}>{l}</a>)}</div>
+        <h3>이전 프로젝트</h3>
+        <div className="g3">{olderProjects.map(o => (
+          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><p className="muted">{o.tech.join(', ')}</p></div>
+        ))}</div>
       </Page>
     </div>
   )
@@ -265,7 +277,7 @@ a { color: var(--c); text-decoration: none }
 .shots figcaption { font-size: 10px; color: var(--mute) }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto }
 .chips span { font-size: 10.5px; background: #f0f2f5; border-radius: 999px; padding: 2px 8px }
-.topics li b { margin-right: 4px }
+.topics { gap: 7px } .topics li b { margin-right: 4px }
 .topics b a { color: var(--c) }
 .card h4 a { color: inherit; text-decoration: underline; text-decoration-color: #b9c7d8; text-underline-offset: 2px }
 .links { display: flex; gap: 14px; font-size: 11.5px; font-weight: 600 }
