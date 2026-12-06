@@ -372,6 +372,10 @@ function Project({ p, n }) {
             <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>핵심</Typography>
             <Box sx={{ fontSize: 16, lineHeight: 1.75 }}><Bullets xs={p.highlights} /></Box>
           </Box>}
+          {/* 팀과 역할, 지표, 문제 발견과 변경, 기술 선택 이유는 접지 않고 늘 보인다 */}
+          {p.brief && <Box sx={{ mt: 4, ...grid(320, 3) }}>
+            {p.brief.map(([k, xs]) => <Blk key={k} title={k}><Box sx={{ fontSize: 15, lineHeight: 1.75 }}><Bullets xs={xs} /></Box></Blk>)}
+          </Box>}
           {ds.length > 0 && <Box sx={{ mt: 4 }}><Blk title="아키텍처"><Diagrams ds={ds} /></Blk></Box>}
 
           {/* 기본은 접어 두고 필요할 때 펼친다 */}

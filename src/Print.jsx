@@ -10,7 +10,9 @@ const SE = proj('SaveEats')
 const TB = proj('Turbom (터봄)')
 const [woowa, baton, ta] = experiences
 const SITE = 'https://nn98.github.io/'
-const TOTAL = 8
+const TOTAL = 9
+// 링크는 PDF에 주소를 글자로 적는다(제출 요건)
+const Links = ({ xs }) => <div className="links">{xs.map(([l, u]) => <a key={l} href={u}>{l} <span>{u.replace('https://', '')}</span></a>)}</div>
 
 // **굵게**, `코드`, [글자](주소)만 살린다
 function R({ t }) {
@@ -144,11 +146,18 @@ export default function Print() {
         <Bul xs={SE.highlights} />
         <div className="shots">{SE.shots.map(([k, c]) => <figure key={k}><img src={IMG[k]} alt="" /><figcaption>{c}</figcaption></figure>)}</div>
         <Chips xs={SE.tech} />
-        <div className="links">{SE.links.slice(0, 4).map(([l, u]) => <a key={l} href={u}>{l}</a>)}</div>
+        <Links xs={SE.links.slice(0, 4)} />
       </Page>
 
-      {/* 4. SaveEats 목표와 시도, 아키텍처 */}
-      <Page n={4} label="Project · SaveEats · 목표와 구조">
+      {/* 4. SaveEats 한눈에: 팀과 역할, 지표, 문제 발견과 변경, 기술 선택 이유 */}
+      <Page n={4} label="Project · SaveEats · 한눈에">
+        <ProjectHead p={SE} sub="팀, 지표, 문제와 변경, 기술 선택" />
+        {SE.brief.map(([k, xs], i) => <div key={k} className="brief"><h3 className={i ? '' : 'first'}>{k}</h3><Bul xs={xs} /></div>)}
+        <Links xs={SE.links.filter(([l]) => ['서비스', '팀 저장소', 'API', 'Web'].includes(l))} />
+      </Page>
+
+      {/* 5. SaveEats 목표와 시도, 아키텍처 */}
+      <Page n={5} label="Project · SaveEats · 목표와 구조">
         <ProjectHead p={SE} sub="목표, 시도, 아키텍처" />
         <div className="g2">
           <div><h3 className="first">목표</h3><Bul xs={SE.goal} /></div>
@@ -162,23 +171,23 @@ export default function Print() {
         {diagrams[1].flows.map(f => <Flow key={f.label} f={f} />)}
       </Page>
 
-      {/* 5. SaveEats 결정의 근거 */}
-      <Page n={5} label="Project · SaveEats · 결정의 근거">
+      {/* 6. SaveEats 결정의 근거 */}
+      <Page n={6} label="Project · SaveEats · 결정의 근거">
         <ProjectHead p={SE} sub="결정의 근거" />
         <h3 className="first">상세</h3>
         <Topics xs={SE.details} />
       </Page>
 
-      {/* 6. SaveEats 트러블슈팅 */}
-      <Page n={6} label="Project · SaveEats · 트러블슈팅">
+      {/* 7. SaveEats 트러블슈팅 */}
+      <Page n={7} label="Project · SaveEats · 트러블슈팅">
         <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 중 4건, 나머지는 웹에`} />
         <div className="trs">{SE.troubleshooting.slice(0, 4).map(t => <Trouble key={t.issue} t={t} />)}</div>
         <h3>릴리즈 노트</h3>
         <div className="logs">{SE.logs.map(([d, t]) => <div key={d}><span>{d}</span>{t}</div>)}</div>
       </Page>
 
-      {/* 7. Turbom 개요 */}
-      <Page n={7} label="Project · Turbom">
+      {/* 8. Turbom 개요 */}
+      <Page n={8} label="Project · Turbom">
         <ProjectHead p={TB} sub={TB.headline} />
         <p><b>{TB.overview}</b></p>
         <Stats xs={TB.metrics} />
@@ -192,13 +201,13 @@ export default function Print() {
         </div>
       </Page>
 
-      {/* 8. Turbom 결정의 근거와 이전 프로젝트 */}
-      <Page n={8} label="Project · Turbom · 이전 프로젝트">
+      {/* 9. Turbom 결정의 근거와 이전 프로젝트 */}
+      <Page n={9} label="Project · Turbom · 이전 프로젝트">
         <ProjectHead p={TB} sub="결정의 근거" />
         <div className="g2">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
         {/* 칩이 장 바닥으로 밀리지 않게 감싼다 */}
         <div><Chips xs={TB.tech} /></div>
-        <div className="links">{TB.links.map(([l, u]) => <a key={l} href={u}>{l}</a>)}</div>
+        <Links xs={TB.links} />
         <h3>이전 프로젝트</h3>
         <div className="g3">{olderProjects.map(o => (
           <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><p className="muted">{o.tech.join(', ')}</p></div>
@@ -280,7 +289,9 @@ a { color: var(--c); text-decoration: none }
 .topics { gap: 7px } .topics li b { margin-right: 4px }
 .topics b a { color: var(--c) }
 .card h4 a { color: inherit; text-decoration: underline; text-decoration-color: #b9c7d8; text-underline-offset: 2px }
-.links { display: flex; gap: 14px; font-size: 11.5px; font-weight: 600 }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; font-weight: 600 }
+.links span { font-weight: 400; color: var(--mute) }
+.brief ul { gap: 4px } .brief li { line-height: 1.6 }
 .det .card p { font-size: 11.5px }
 .trs { display: grid; gap: 10px }
 .tr { border-left: 3px solid var(--c); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 3px }
