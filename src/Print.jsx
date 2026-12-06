@@ -299,9 +299,11 @@ a { color: var(--c); text-decoration: none }
 .logs > div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 11.5px; padding: 3px 0 }
 .logs span { color: var(--mute) }
 @media print {
-  html, body { background: #fff }
+  /* 마지막 장 뒤 빈 장 막기: 본문 기본 여백을 없애고, 장 높이에 1mm 여유를 두고, 마지막 장은 넘기지 않는다 */
+  html, body { background: #fff; margin: 0; padding: 0 }
   .bar { display: none }
-  .page { margin: 0; box-shadow: none }
+  .page { margin: 0; box-shadow: none; height: 296mm; break-inside: avoid }
+  .page:last-of-type { break-after: auto }
   .body.over { outline: 0 }
 }
 `
