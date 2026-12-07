@@ -10,9 +10,9 @@ const SE = proj('SaveEats')
 const TB = proj('Turbom (터봄)')
 const [woowa, baton, ta] = experiences
 const SITE = 'https://nn98.github.io/'
-const TOTAL = 9
+const TOTAL = 10
 // 링크는 PDF에 주소를 글자로 적는다(제출 요건)
-const Links = ({ xs }) => <div className="links">{xs.map(([l, u]) => <a key={l} href={u}>{l} <span>{u.replace('https://', '')}</span></a>)}</div>
+const Links = ({ xs }) => <div className="links">{xs.map(([l, u]) => <a key={l} href={u}>{l} <span>{decodeURI(u).replace('https://', '').replace('?plain=1', '')}</span></a>)}</div>
 
 // **굵게**, `코드`, [글자](주소)만 살린다
 function R({ t }) {
@@ -178,16 +178,20 @@ export default function Print() {
         <Topics xs={SE.details} />
       </Page>
 
-      {/* 7. SaveEats 트러블슈팅 */}
+      {/* 7 ~ 8. SaveEats 트러블슈팅: 앞 4건, 나머지와 릴리즈 노트 */}
       <Page n={7} label="Project · SaveEats · 트러블슈팅">
-        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 중 4건, 나머지는 웹에`} />
+        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (1/2)`} />
         <div className="trs">{SE.troubleshooting.slice(0, 4).map(t => <Trouble key={t.issue} t={t} />)}</div>
+      </Page>
+      <Page n={8} label="Project · SaveEats · 트러블슈팅">
+        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (2/2), 릴리즈 노트`} />
+        <div className="trs">{SE.troubleshooting.slice(4).map(t => <Trouble key={t.issue} t={t} />)}</div>
         <h3>릴리즈 노트</h3>
         <div className="logs">{SE.logs.map(([d, t]) => <div key={d}><span>{d}</span>{t}</div>)}</div>
       </Page>
 
-      {/* 8. Turbom 개요 */}
-      <Page n={8} label="Project · Turbom">
+      {/* 9. Turbom 개요 */}
+      <Page n={9} label="Project · Turbom">
         <ProjectHead p={TB} sub={TB.headline} />
         <p><b>{TB.overview}</b></p>
         <Stats xs={TB.metrics} />
@@ -201,8 +205,8 @@ export default function Print() {
         </div>
       </Page>
 
-      {/* 9. Turbom 결정의 근거와 이전 프로젝트 */}
-      <Page n={9} label="Project · Turbom · 이전 프로젝트">
+      {/* 10. Turbom 결정의 근거와 이전 프로젝트 */}
+      <Page n={10} label="Project · Turbom · 이전 프로젝트">
         <ProjectHead p={TB} sub="결정의 근거" />
         <div className="g2">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
         {/* 칩이 장 바닥으로 밀리지 않게 감싼다 */}
@@ -210,7 +214,7 @@ export default function Print() {
         <Links xs={TB.links} />
         <h3>이전 프로젝트</h3>
         <div className="g3">{olderProjects.map(o => (
-          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><p className="muted">{o.tech.join(', ')}</p></div>
+          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><Bul xs={o.points} /><p className="muted">{o.tech.join(', ')}</p></div>
         ))}</div>
       </Page>
     </div>

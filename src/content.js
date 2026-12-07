@@ -140,10 +140,12 @@ export const woowaResume = {
   ],
   details: [
     ['책임 분리', '한 클래스가 두 역할을 맡고 있다는 리뷰를 받고, 공통 필드만 있고 공통 로직은 없는 두 개념을 각자의 책임에 맞게 분리했습니다. 상속과 조합의 차이를 배우고 상황에 맞춰 적용했습니다.', WC + 'java-blackjack/pull/989#discussion_r2899900922'],
+    ['내부 구현', '톰캣 미션에서 요청 하나가 스레드 풀의 워커 스레드 하나에서 끝까지 도는 구조를 만들었고, JDBC 미션에서는 그 사실에 기대 커넥션을 ThreadLocal로 스레드에 묶어 트랜잭션을 구현했습니다. 이때부터 "이 요청이 처리되는 동안 서버는 무엇을 하고, 무엇을 붙잡고 있는가"를 먼저 묻게 됐습니다.', 'https://github.com/nn98/java-http'],
     ['원칙 검증', 'TDA 원칙을 의심하고 실험하고 확인하며 당연한 원칙을 직접 검증했습니다.', 'https://velog.io/@nn98/%EC%9A%B0%EC%95%84%ED%95%9C%ED%85%8C%ED%81%AC%EC%BD%94%EC%8A%A4-8%EA%B8%B0-4%EC%A3%BC%EC%B0%A8-%EC%84%A0%ED%83%9D-%EB%AF%B8%EC%85%98'],
     ['추상화 시점', '인터페이스가 실제로 어떤 방향으로 확장될지 고려했는지 묻는 리뷰를 받고, 확장 방향성, 필요성이 보일 때만 추상화한다는 기준을 세우고 과도한 추상화를 걷어 냈습니다.', WC + 'spring-roomescape-admin/pull/452#discussion_r3177286318'],
     ['API 설계 기준', '그룹 토론/리뷰를 통해 내린 설계 기준, "서버의 책임은 사용자에게 보여 줄 문구보다 클라이언트가 해석할 실패 정보에 있다"에 맞춰 판단은 서버에, 표현은 클라이언트에 책임을 분리했습니다.', WC + 'spring-roomescape-member/pull/448#discussion_r3262062249'],
     ['트랜잭션 경계', '"부분 실패가 사용자에 노출되는지"를 작업의 경계, 트랜잭션 단위로 정의하고 요청 충돌, 동시성 문제는 가정과 실험으로 재현한 뒤 DB 제약으로 막았습니다.', WC + 'spring-roomescape-waiting/pull/459#discussion_r3373282547'],
+    ['결론부터', '레벨 2에서 두괄식이 부족하다는 피드백을 받은 뒤로 결론부터 말하고 질문으로 대화를 이끄는 방식으로 바꿨습니다.'],
     ['리뷰를 근거로', '[미션 PR 27개](https://github.com/search?q=is%3Apr+author%3Ann98+org%3Awoowacourse&type=pullrequests)에서 리뷰마다 생각, 근거, 고민, 피드백 답변을 정리하고 작성했습니다.'],
   ],
 }
@@ -169,10 +171,10 @@ export const olderProjects = [
     points: ['Spring Boot 3 REST API와 계층 구조 설계', 'JWT를 HttpOnly 쿠키와 Bearer 헤더로 함께 받는 무상태 인증 필터', 'Google, Kakao OAuth를 한 흐름으로 통합', '전역 Advice로 오류를 RFC 7807 ProblemDetail로 표준화'],
     tech: ['Spring Boot 3', 'Spring Security', 'OAuth'], links: [] },
   { title: 'Solved.SKHU', period: '2022. 03 ~ 2022. 10', role: '팀장, 기획, 백엔드', summary: '백준 풀이 데이터로 문제 추천과 랭킹을 주는 교내 프로그래밍 저지 서포터',
-    points: ['교내 경진대회 은상, 인기상'], tech: ['Node.js', 'MySQL', 'Oracle Cloud'],
+    points: ['Node.js 서버와 MySQL을 오라클 클라우드 인스턴스의 nginx에 연동해 서비스 인프라를 직접 구축', '교내 경진대회 은상, 인기상'], tech: ['Node.js', 'MySQL', 'Oracle Cloud', 'nginx'],
     links: [['GitHub', 'https://github.com/nn98/Solved.SKHU']] },
   { title: 'Monity', period: '2018. 11 ~ 2019. 04', role: '팀장, 풀스택', summary: '강의실 PC 상태와 수업 현황을 모니터링하는 앱',
-    points: ['Android 클라이언트, Node.js 서버 개발과 운영', '교내 SW 경진대회 동상'], tech: ['Android', 'Java', 'Node.js', 'MySQL'],
+    points: ['Android 클라이언트, Node.js 서버 개발과 운영', 'wait-notify 구조로 서로 다른 속도를 통제', '기존 PHP로 구현한 서버를 Node.js로 재구성', '교내 SW 경진대회 동상'], tech: ['Android', 'Java', 'Node.js', 'MySQL'],
     links: [['GitHub', 'https://github.com/nn98/SW_Competition_2019']] },
 ]
 
