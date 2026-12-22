@@ -1,5 +1,5 @@
 // 제출용 PDF 화면(#print). 웹과 같은 content.js, data.js를 읽고, A4 한 장마다 내용이 끝나게 나눈다.
-// 브라우저 인쇄(PDF로 저장)로 내보낸다. 장이 넘치면 화면에서 빨간 테두리로 보인다.
+// npm run build가 이 화면을 크롬으로 인쇄해 kimyunseo-portfolio.pdf를 만든다(scripts/pdf.mjs). 장이 넘치면 화면에서 빨간 테두리로 보인다.
 // 넘치면 글자를 줄이지 말고 장을 나눈다(가독성 우선, 2026-12-06)
 import { useEffect, useRef } from 'react'
 import { experiences, projects, IMG } from './data.js'
@@ -10,7 +10,11 @@ const SE = proj('SaveEats')
 const TB = proj('Turbom (터봄)')
 const [woowa, baton, ta] = experiences
 const SITE = 'https://nn98.github.io/'
-const TOTAL = 10
+// 트러블슈팅은 길이에 맞춰 장마다 묶는다. 넘치면 이 묶음을 나눈다
+const SE_TR = [2, 2, 2, 2, 2]
+const TB_TR = [2, 2]
+const chunk = (xs, ns) => ns.map((n, i) => xs.slice(ns.slice(0, i).reduce((a, b) => a + b, 0)).slice(0, n))
+const TOTAL = 8 + SE_TR.length + TB_TR.length
 // 링크는 PDF에 주소를 글자로 적는다(제출 요건)
 const Links = ({ xs }) => <div className="links">{xs.map(([l, u]) => <a key={l} href={u}>{l} <span>{decodeURI(u).replace('https://', '').replace('?plain=1', '')}</span></a>)}</div>
 
@@ -49,14 +53,13 @@ function Flow({ f }) {
   )
 }
 
-// 트러블슈팅은 상황, 해결, 배움으로 줄인다
+// 트러블슈팅은 웹 카드와 같은 줄을 모두 싣는다
 function Trouble({ t }) {
   return (
     <div className="tr">
       <h4>{t.issue}</h4>
-      <p><em>상황</em><R t={t.context} /></p>
-      <p><em>해결</em><R t={t.solution} /></p>
-      <p><em>배움</em><R t={t.learning} /></p>
+      {[['제약', t.constraint], ['상황', t.context], ['선택지', t.options], ['해결', t.solution], ['배움', t.learning]].filter(r => r[1])
+        .map(([k, v]) => <p key={k}><em>{k}</em><span><R t={v} /></span></p>)}
     </div>
   )
 }
@@ -84,8 +87,7 @@ export default function Print() {
       <style>{CSS}</style>
       <div className="bar">
         <a href="#">← 웹 화면으로</a>
-        <button onClick={() => print()}>PDF로 저장</button>
-        <span>인쇄 창에서 대상 "PDF로 저장", 용지 A4, 여백 "없음", "배경 그래픽" 켜기</span>
+        <a className="save" href="./kimyunseo-portfolio.pdf" download="김윤서_포트폴리오.pdf">PDF로 저장</a>
       </div>
 
       {/* 1. 프로필: 이 장만 봐도 누구인지, 무엇을 했는지, 어떻게 연락하는지 */}
@@ -116,7 +118,7 @@ export default function Print() {
         <div className="info">{profile.info.map(([k, v, d]) => <div key={k}><em>{k}</em><b>{v}</b>{d && <span>{d}</span>}</div>)}</div>
       </Page>
 
-      {/* 2. 경력과 활동, 수상, 이전 프로젝트 */}
+      {/* 2. 경력과 활동 */}
       <Page n={2} label="Experience">
         <h3 className="first">경력과 활동</h3>
         <div className="exp">
@@ -132,8 +134,6 @@ export default function Print() {
             <Bul xs={e.desc} />
           </div>
         ))}
-        <h3>수상</h3>
-        <div className="awards">{awards.map(([d, name, sub, prize]) => <div key={name}><span>{d}</span><div><b>{name}</b><small>{sub}</small></div><strong>{prize}</strong></div>)}</div>
       </Page>
 
       {/* 3. SaveEats 개요: 무엇을, 얼마나, 어떻게 */}
@@ -178,20 +178,18 @@ export default function Print() {
         <Topics xs={SE.details} />
       </Page>
 
-      {/* 7 ~ 8. SaveEats 트러블슈팅: 앞 4건, 나머지와 릴리즈 노트 */}
-      <Page n={7} label="Project · SaveEats · 트러블슈팅">
-        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (1/2)`} />
-        <div className="trs">{SE.troubleshooting.slice(0, 4).map(t => <Trouble key={t.issue} t={t} />)}</div>
-      </Page>
-      <Page n={8} label="Project · SaveEats · 트러블슈팅">
-        <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (2/2), 릴리즈 노트`} />
-        <div className="trs">{SE.troubleshooting.slice(4).map(t => <Trouble key={t.issue} t={t} />)}</div>
-        <h3>릴리즈 노트</h3>
-        <div className="logs">{SE.logs.map(([d, t]) => <div key={d}><span>{d}</span>{t}</div>)}</div>
-      </Page>
+      {/* 7 ~. SaveEats 트러블슈팅, 끝에 릴리즈 노트 */}
+      {chunk(SE.troubleshooting, SE_TR).map((ts, i) => (
+        <Page key={i} n={7 + i} label="Project · SaveEats · 트러블슈팅">
+          <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (${i + 1}/${SE_TR.length})`} />
+          <div className="trs">{ts.map(t => <Trouble key={t.issue} t={t} />)}</div>
+          {i === SE_TR.length - 1 && <><h3>릴리즈 노트</h3>
+            <div className="logs">{SE.logs.map(([d, t]) => <div key={d}><span>{d}</span>{t}</div>)}</div></>}
+        </Page>
+      ))}
 
-      {/* 9. Turbom 개요 */}
-      <Page n={9} label="Project · Turbom">
+      {/* Turbom 개요 */}
+      <Page n={7 + SE_TR.length} label="Project · Turbom">
         <ProjectHead p={TB} sub={TB.headline} />
         <p><b>{TB.overview}</b></p>
         <Stats xs={TB.metrics} />
@@ -205,13 +203,22 @@ export default function Print() {
         </div>
       </Page>
 
-      {/* 10. Turbom 결정의 근거와 이전 프로젝트 */}
-      <Page n={10} label="Project · Turbom · 이전 프로젝트">
+      {chunk(TB.troubleshooting, TB_TR).map((ts, i) => (
+        <Page key={i} n={8 + SE_TR.length + i} label="Project · Turbom · 트러블슈팅">
+          <ProjectHead p={TB} sub={`트러블슈팅 ${TB.troubleshooting.length}건 (${i + 1}/${TB_TR.length})`} />
+          <div className="trs">{ts.map(t => <Trouble key={t.issue} t={t} />)}</div>
+        </Page>
+      ))}
+
+      {/* Turbom 결정의 근거, 수상과 이전 프로젝트 */}
+      <Page n={TOTAL} label="Project · Turbom · 수상과 이전 프로젝트">
         <ProjectHead p={TB} sub="결정의 근거" />
         <div className="g2">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
         {/* 칩이 장 바닥으로 밀리지 않게 감싼다 */}
         <div><Chips xs={TB.tech} /></div>
         <Links xs={TB.links} />
+        <h3>수상</h3>
+        <div className="awards">{awards.map(([d, name, sub, prize]) => <div key={name}><span>{d}</span><div><b>{name}</b><small>{sub}</small></div><strong>{prize}</strong></div>)}</div>
         <h3>이전 프로젝트</h3>
         <div className="g3">{olderProjects.map(o => (
           <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><Bul xs={o.points} /><p className="muted">{o.tech.join(', ')}</p></div>
@@ -229,7 +236,7 @@ html, body { background: #e9ecf1 }
 .print * { box-sizing: border-box; margin: 0 }
 .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 16px; align-items: center; padding: 10px 20px; background: #fff; border-bottom: 1px solid #d5dae1; font-size: 13px }
 .bar a { color: var(--c) } .bar span { color: var(--mute) }
-.bar button { font: inherit; font-weight: 700; color: #fff; background: var(--c); border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer }
+.bar .save { font-weight: 700; color: #fff; background: var(--c); border-radius: 8px; padding: 8px 16px }
 .page { width: 210mm; height: 297mm; margin: 24px auto; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.12);
   padding: 11mm 14mm 9mm; display: flex; flex-direction: column; break-after: page; overflow: hidden }
 .ph, .pf { display: flex; justify-content: space-between; font-size: 10px; color: var(--mute); flex-shrink: 0 }
@@ -299,7 +306,7 @@ a { color: var(--c); text-decoration: none }
 .det .card p { font-size: 11.5px }
 .trs { display: grid; gap: 10px }
 .tr { border-left: 3px solid var(--c); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 3px }
-.tr p { font-size: 11.5px; line-height: 1.5 } .tr p em { margin-right: 6px }
+.tr p { font-size: 11.5px; line-height: 1.5; display: grid; grid-template-columns: 40px 1fr } .tr p span { white-space: pre-line }
 .logs > div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 11.5px; padding: 3px 0 }
 .logs span { color: var(--mute) }
 @media print {

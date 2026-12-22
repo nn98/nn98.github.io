@@ -264,14 +264,14 @@ function Blk({ title, children }) {
 const Bullets = ({ xs }) => <Stack component="ul" spacing={.75} sx={{ m: 0, pl: 2.5 }}>{xs.map(x => <li key={x}><Rich text={x} /></li>)}</Stack>
 
 function Trouble({ t }) {
-  const rows = [['제약', t.constraint], ['상황', t.context], ['해결', t.solution], ['배운점', t.learning]].filter(r => r[1])
+  const rows = [['제약', t.constraint], ['상황', t.context], ['선택지', t.options], ['해결', t.solution], ['배운점', t.learning]].filter(r => r[1])
   return (
     <Paper sx={{ p: 2.5 }}>
       <Typography sx={{ fontWeight: 700, fontSize: 17, mb: 1.5 }}><Rich text={t.issue} /></Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: '56px 1fr', gap: '6px 14px' }}>
         {rows.map(([k, v]) => <Fragment key={k}>
           <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>{k}</Typography>
-          <Typography variant="body2" sx={k === '해결' ? { fontWeight: 600 } : null}><Rich text={v} /></Typography>
+          <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}><Rich text={v} /></Typography>
         </Fragment>)}
       </Box>
       {(t.refs?.length > 0 || t.privateNote) && <Stack direction="row" sx={{ flexWrap: 'wrap', gap: .75, mt: 1.5 }}>
