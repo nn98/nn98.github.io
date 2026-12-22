@@ -29,22 +29,22 @@ function Head({ p }) {
 
 function Case({ c }) {
   return (
-    <article className="case" id={c.id}>
+    <article className={c.flow ? 'case flow' : 'case'} id={c.id}>
       <div className="keep">
         <h3>{c.title}</h3>
-        <p className="figure"><b>{c.figure[0]}</b><span>{c.figure[1]}</span></p>
+        {c.figure && <p className="figure"><b>{c.figure[0]}</b><span>{c.figure[1]}</span></p>}
       </div>
       <Parts xs={c.parts} />
-      <h4>검토한 방법</h4>
+      {c.options && <><h4>검토한 방법</h4>
       <dl className="options">
         {c.options.map(([name, verdict, why]) => (
           <div key={name} className={verdict === '선택' ? 'chosen' : ''}>
             <dt><i>{verdict}</i>{name}</dt><dd>{why}</dd>
           </div>
         ))}
-      </dl>
+      </dl></>}
       <Parts xs={c.after} />
-      <aside className="revisit"><h4>{c.revisit[0]}</h4><p><Rich t={c.revisit[1]} /></p></aside>
+      {c.revisit && <aside className="revisit"><h4>{c.revisit[0]}</h4><p><Rich t={c.revisit[1]} /></p></aside>}
       <Refs xs={c.refs} />
     </article>
   )

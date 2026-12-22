@@ -135,7 +135,7 @@ figcaption { font-size: 14px; color: var(--mute); margin-top: 6px }
   .flows { margin-top: 14pt; gap: 8pt } .flows h4 { font-size: 9pt; padding-top: 5pt } .flows li { font-size: 8.5pt; padding: 5pt 8pt } .flows li + li::before { top: 5pt } .flows small { font-size: 8pt }
   .tech { margin-top: 12pt }
   .case { margin-top: 0; break-before: page } .case h3 { font-size: 17pt } .figure b { font-size: 13pt }
-  .case:only-of-type { break-before: auto; margin-top: 30pt }
+  .case.flow, .case:only-of-type { break-before: auto; margin-top: 30pt }
   .head .refs a::after, .actions a[data-url]::after { content: " " attr(data-url); color: var(--mute) }
   .case h4 { font-size: 10.5pt; margin: 14pt 0 4pt }
   .options > div { font-size: 9.5pt; padding: 7pt 0 }
