@@ -18,8 +18,8 @@ try {
     ...(process.env.CI ? ['--no-sandbox'] : []),
     '--virtual-time-budget=10000', '--no-pdf-header-footer', `--print-to-pdf=${out}`, server.resolvedUrls.local[0] + "#print"], { timeout: 60000 })
   const kb = Math.round(statSync(out).size / 1024)
-  // 화면이 비었거나 글꼴을 못 받은 PDF를 배포하지 않는다
-  if (kb < 300) throw new Error(`PDF가 너무 작다(${kb}KB). 화면이 비었거나 글꼴을 받지 못했다`)
+  // 화면이 비었거나 한글 글꼴을 못 받은 PDF를 배포하지 않는다(정상 1.3MB 이상, 한글이 빠진 판은 642KB였다)
+  if (kb < 1000) throw new Error(`PDF가 너무 작다(${kb}KB). 화면이 비었거나 글꼴을 받지 못했다`)
   console.log(`PDF ${kb}KB ${out}`)
 } finally {
   await server.close()

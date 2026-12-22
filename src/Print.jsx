@@ -231,7 +231,7 @@ export default function Print() {
 const CSS = `
 @page { size: A4; margin: 0 }
 html, body { background: #e9ecf1 }
-.print { --c: #0B5CAD; --soft: #EDF3FA; --mute: #5b6472; color: #1b1f24; font-size: 12.5px; line-height: 1.55;
+.print { --c: #0B5CAD; --soft: #EDF3FA; --mute: #5b6472; color: #1b1f24; font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 12.5px; line-height: 1.55;
   word-break: keep-all; overflow-wrap: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact }
 .print * { box-sizing: border-box; margin: 0 }
 .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 16px; align-items: center; padding: 10px 20px; background: #fff; border-bottom: 1px solid #d5dae1; font-size: 13px }
@@ -254,7 +254,7 @@ h1, h2, h3, h4 { text-wrap: balance } p, li { text-wrap: pretty }
 b, strong { font-weight: 700 } .card b, li b, .tr b { color: var(--c) }
 em { font-style: normal; font-weight: 700; color: var(--c); font-size: 11px }
 small { display: block; font-size: 10.5px; color: var(--mute); font-weight: 500 }
-code { font-family: ui-monospace, monospace; font-size: .9em; background: #f0f2f5; padding: 0 3px; border-radius: 3px }
+code { font-family: ui-monospace, Consolas, "Pretendard Variable", monospace; font-size: .9em; background: #f0f2f5; padding: 0 3px; border-radius: 3px }
 ul { padding-left: 16px; display: grid; gap: 2px } li::marker { color: var(--c) }
 a { color: var(--c); text-decoration: none }
 .muted, .meta { color: var(--mute) } .meta { font-size: 11.5px }
