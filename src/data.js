@@ -1,3 +1,6 @@
+import { LIVE } from './live.js'
+import { num } from './metrics.js'
+
 export const experiences = [
   { title: '우아한테크코스 8기', role: '백엔드 교육생, 우아한형제들', period: '2026. 02 ~ 2026. 12', type: 'EDUCATION',
     link: 'https://github.com/nn98/java-woowacourse-8',
@@ -27,11 +30,11 @@ const SPEC = 'https://github.com/nn98/turbom-spec/blob/4b12acc454a2776c24cd76a9e
 export const projects = [
   {
     title: 'SaveEats', summary: '배달앱 할인 비교 서비스',
-    period: '2026. 07 ~ 운영 중', team: '3인 팀, 커밋 1,865개, PR 215개 작성 (팀 저장소 PR 362개, 이슈 137개, 2026-12-06 기준)',
+    period: '2026. 07 ~ 운영 중', team: `3인 팀, 커밋 ${num(LIVE.commits)}개, PR ${num(LIVE.myPrs)}개 작성 (팀 저장소 PR ${num(LIVE.prs)}개, 이슈 ${num(LIVE.issues)}개, ${LIVE.repoAsOf} 기준)`,
     role: '서버/인프라 개발, 서비스 기획 (기획, 도메인 설계, 서버, 배포, 운영)',
     shots: [['se-home', '메인 화면: 브랜드별 최고 할인과 실시간 인기 순위'], ['se-sheet', '브랜드 상세: 할인 조건 원문과 할인 기록'], ['se-insight', '할인 통계: 앱별 할인 브랜드 수와 지난 7일 변동']],
-    metrics: [['12,174명', '누적 활성 사용자 (2026-12 기준)'], ['947 / 1,819', '최대 DAU / 최대 WAU'], ['10명 중 3명', '할인을 골라 배달앱으로 이동'], ['+17%', '첫 화면 A/B 테스트, 할인 링크 클릭률'], ['1.9초 → 16ms', 'API 응답']],
-    description: '배달앱 4사(배달의민족, 쿠팡이츠, 요기요, 땡겨요)의 프랜차이즈 브랜드 할인과 쿠폰을 매일 모아 실제로 받는 금액으로 비교합니다. 공개 API가 없는 앱 화면을 실제 폰에서 읽어 예약 수집하고, 서버 1대로 안정적으로 운영합니다. 2026-12-06 기준 107개 브랜드의 할인을 보여 줍니다.',
+    metrics: [[`${num(LIVE.activeUsers)}명`, `누적 활성 사용자 (${LIVE.asOf} 기준)`], [`${num(LIVE.maxDau)} / ${num(LIVE.maxWau)}`, '최대 DAU / 최대 WAU'], ['10명 중 3명', '할인을 골라 배달앱으로 이동'], ['+17%', '첫 화면 A/B 테스트, 할인 링크 클릭률'], ['1.9초 → 16ms', 'API 응답']],
+    description: `배달앱 4사(배달의민족, 쿠팡이츠, 요기요, 땡겨요)의 프랜차이즈 브랜드 할인과 쿠폰을 매일 모아 실제로 받는 금액으로 비교합니다. 공개 API가 없는 앱 화면을 실제 폰에서 읽어 예약 수집하고, 서버 1대로 안정적으로 운영합니다. ${LIVE.brandsAsOf} 기준 ${LIVE.brands}개 브랜드의 할인을 보여 줍니다.`,
     background: '배달앱마다 할인 방식이 다르고 "최대 N원"이 실제 받는 금액과 달랐습니다. 할인 통계로 보면 같은 브랜드도 더 크게 보인 날이 앱마다 달라, 최근 한 달 쿠팡이츠 42%, 요기요 37%, 배민 33%, 땡겨요 19%였습니다(2026-12-06 기준). 사용자가 앱을 오가며 직접 비교해야 하는 불편을 문제로 정의했고, 웹을 먼저 내서 사용자 반응으로 수요를 확인한 뒤 구조를 키웠습니다.',
     responsibilities: [
       '문제 정의와 성공 지표(할인 링크 클릭과 배달앱 이동) 설정',
