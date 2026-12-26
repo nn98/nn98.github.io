@@ -220,7 +220,7 @@ function Experience({ wide }) {
           {e.headline && <Typography color="primary" sx={{ mt: 1.5, fontWeight: 700 }}>{e.headline}</Typography>}
           <Typography variant="h4" sx={{ mt: e.headline ? .5 : 1.5, fontSize: { xs: 24, md: 30 } }}>{e.title}</Typography>
           <Typography color="text.secondary" sx={{ mb: 3 }}>
-            {e.role} · <Box component="span" sx={{ whiteSpace: 'nowrap' }}>{e.period}</Box>{e.link && <> · <Link href={e.link} target="_blank" rel="noopener">학습 저장소</Link></>}
+            {e.role} | <Box component="span" sx={{ whiteSpace: 'nowrap' }}>{e.period}</Box>{e.link && <> | <Link href={e.link} target="_blank" rel="noopener">학습 저장소</Link></>}
           </Typography>
           {e.overview && <Box sx={{ mb: 2.5, fontSize: 16, lineHeight: 1.75 }}><Bullets xs={e.overview} /></Box>}
           {e.details ? <Box sx={grid(320)}>{e.details.map(d => <Detail key={d[0]} d={d} />)}</Box> : <Box sx={grid(320)}>
@@ -301,7 +301,7 @@ function Lightbox({ shots, i, setI }) {
       <Box sx={{ position: 'relative' }}>
         <Box component="img" src={IMG[k]} alt={c} onClick={() => setI(null)}
           sx={{ display: 'block', maxWidth: '94vw', maxHeight: 'calc(100dvh - 96px)', borderRadius: 2, cursor: 'zoom-out', mx: 'auto' }} />
-        <Typography align="center" sx={{ color: '#fff', mt: 1, fontSize: 15 }}>{c}{n > 1 && ` · ${i + 1} / ${n}`}</Typography>
+        <Typography align="left" sx={{ color: '#fff', mt: 1, fontSize: 15 }}>{c}{n > 1 && ` (${i + 1} / ${n})`}</Typography>
         {n > 1 && <>
           <IconButton aria-label="이전 화면" onClick={() => step(-1)} sx={{ ...nav, left: { xs: 4, md: -56 } }}><ChevronLeftRounded fontSize="large" /></IconButton>
           <IconButton aria-label="다음 화면" onClick={() => step(1)} sx={{ ...nav, right: { xs: 4, md: -56 } }}><ChevronRightRounded fontSize="large" /></IconButton>
@@ -338,7 +338,7 @@ function Project({ p, n }) {
       <Lightbox shots={p.shots} i={zoom} setI={setZoom} />
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} sx={{ alignItems: { xs: 'stretch', md: 'flex-start' } }}>
         <Stack spacing={1.25} sx={{ display: { xs: 'none', lg: 'flex' }, width: { lg: 300, xl: 360 }, flexShrink: 0, position: 'sticky', top: 0 }}>
-          <Shot k={p.shots[0][0]} c={p.shots[0][1]} onClick={() => setZoom(0)} hint={`크게 보기 · ${p.shots.length}장`}
+          <Shot k={p.shots[0][0]} c={p.shots[0][1]} onClick={() => setZoom(0)} hint={`크게 보기 (${p.shots.length}장)`}
             imgSx={{ width: '100%', maxHeight: 'calc(var(--page-h, 100dvh) - 380px)', objectFit: 'cover', objectPosition: 'top' }} />
           {p.shots.length > 1 && <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${p.shots.length - 1}, minmax(0, 1fr))`, gap: 1 }}>
             {p.shots.slice(1).map(([k, c], j) => (
@@ -354,7 +354,7 @@ function Project({ p, n }) {
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {p.headline && <Typography color="primary" sx={{ fontWeight: 700, fontSize: 17 }}>{p.headline}</Typography>}
           <Typography sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, mt: .5 }}>{p.summary}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{p.period} · {p.team}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{p.period} | {p.team}</Typography>
           {p.overview && <Typography sx={{ mt: 1 }}>{p.overview}</Typography>}
           <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.5 }}>
             {svc && <Button variant="contained" size="large" href={svc[1]} target="_blank" rel="noopener" endIcon={<LaunchRounded />}
@@ -415,7 +415,7 @@ function Project({ p, n }) {
           </Collapse>
           <Button fullWidth variant={open ? 'text' : 'contained'} sx={{ mt: 3 }} onClick={() => setOpen(o => !o)}
             endIcon={open ? <ExpandLessRounded /> : <ExpandMoreRounded />}>
-            {open ? '접기' : `펼쳐서 보기 · 목표와 시도, 상세, 화면, 트러블슈팅 ${p.troubleshooting.length}건`}
+            {open ? '접기' : `펼쳐서 보기: 목표와 시도, 상세, 화면, 트러블슈팅 ${p.troubleshooting.length}건`}
           </Button>
         </Box>
       </Stack>
@@ -426,7 +426,7 @@ function Project({ p, n }) {
 function Node({ n: [t, s, key] }) {
   return (
     <Box sx={{
-      px: 2.5, py: 2, minWidth: 150, textAlign: 'center', borderRadius: '16px',
+      px: 2.5, py: 2, minWidth: 150, textAlign: 'left', borderRadius: '16px',
       border: key ? 2 : 1, borderColor: key ? 'primary.main' : 'divider', bgcolor: key ? soft : 'background.paper',
     }}>
       <Typography sx={{ fontWeight: 700, fontSize: { xs: 16, md: 19 }, lineHeight: 1.3 }}>{t}</Typography>
@@ -484,7 +484,7 @@ function Awards() {
         {olderProjects.map(o => (
           <Paper key={o.title} sx={{ p: 2.5 }}>
             <Typography variant="h6">{o.title}</Typography>
-            <Typography variant="caption" color="text.secondary">{o.period} · {o.role}</Typography>
+            <Typography variant="caption" color="text.secondary">{o.period} | {o.role}</Typography>
             <Typography sx={{ my: 1 }}>{o.summary}</Typography>
             <Box sx={{ fontSize: 14 }}><Bullets xs={o.points} /></Box>
             <Stack direction="row" sx={{ flexWrap: 'wrap', gap: .5, mt: 1.5 }}>{o.tech.map(t => <Chip key={t} label={t} size="small" />)}</Stack>
@@ -508,9 +508,9 @@ function SkillsContact() {
           </Box>
         ))}
       </Box>
-      <Box sx={{ mt: 5, py: 4, textAlign: 'center' }}>
+      <Box sx={{ mt: 5, py: 4, textAlign: 'left' }}>
         <Typography variant="h4" sx={{ mb: 3 }}>함께 일할 기회를 찾고 있습니다</Typography>
-        <Stack direction="row" sx={{ justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction="row" sx={{ justifyContent: 'flex-start', flexWrap: 'wrap', gap: 1 }}>
           <CopyButton variant="contained" size="large" text={profile.email} />
           <Button variant="outlined" size="large" href="#print">PDF 버전</Button>
           {profile.links.map(([l, u]) => <ExtLink key={l} href={u}>{l}</ExtLink>)}

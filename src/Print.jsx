@@ -32,7 +32,7 @@ const Topics = ({ xs }) => <ul className="topics">{xs.map(([k, v, u]) => <li key
 function Page({ n, label, children }) {
   return (
     <section className="page">
-      <header className="ph"><span>{label}</span><span>김윤서 · Server Developer</span></header>
+      <header className="ph"><span>{label}</span><span>김윤서 | Server Developer</span></header>
       <div className="body">{children}</div>
       <footer className="pf"><span>{SITE}</span><span>{n} / {TOTAL}</span></footer>
     </section>
@@ -67,7 +67,7 @@ function Trouble({ t }) {
 function ProjectHead({ p, sub }) {
   return (
     <div className="phd">
-      <div><h2>{p.title}<small>{p.summary}</small></h2><div className="meta">{p.period} · {p.team} · {p.role}</div></div>
+      <div><h2>{p.title}<small>{p.summary}</small></h2><div className="meta">{p.period} | {p.team} | {p.role}</div></div>
       {sub && <div className="tag">{sub}</div>}
     </div>
   )
@@ -107,7 +107,7 @@ export default function Print() {
         <p className="lead">{profile.tagline}</p>
         <p className="muted">{profile.bio}</p>
         <div className="g2">
-          <a className="stat svc" href={profile.service.url}><b>{profile.service.name} ↗</b><span>운영 중인 서비스 · {profile.service.desc}</span><span>{profile.service.url.replace('https://', '')}</span></a>
+          <a className="stat svc" href={profile.service.url}><b>{profile.service.name} ↗</b><span>운영 중인 서비스 | {profile.service.desc}</span><span>{profile.service.url.replace('https://', '')}</span></a>
           <div className="stat"><b>{profile.users[0]}</b><span>{profile.users[1]}</span></div>
         </div>
         <h3>핵심 역량</h3>
@@ -123,7 +123,7 @@ export default function Print() {
         <h3 className="first">경력과 활동</h3>
         <div className="exp">
           <div className="eh"><h4>{woowa.title} <a href={woowa.link}>학습 저장소</a></h4><span>{woowaResume.period}</span></div>
-          <div className="meta">{woowa.role} · {woowaResume.headline}</div>
+          <div className="meta">{woowa.role} | {woowaResume.headline}</div>
           <Bul xs={woowaResume.overview} />
           <Topics xs={woowaResume.details} />
         </div>
@@ -137,7 +137,7 @@ export default function Print() {
       </Page>
 
       {/* 3. SaveEats 개요: 무엇을, 얼마나, 어떻게 */}
-      <Page n={3} label="Project · SaveEats">
+      <Page n={3} label="Project | SaveEats">
         <ProjectHead p={SE} sub={SE.headline} />
         <p><b>{SE.overview}</b></p>
         <Stats xs={SE.metrics} />
@@ -150,14 +150,14 @@ export default function Print() {
       </Page>
 
       {/* 4. SaveEats 한눈에: 팀과 역할, 지표, 문제 발견과 변경, 기술 선택 이유 */}
-      <Page n={4} label="Project · SaveEats · 한눈에">
+      <Page n={4} label="Project | SaveEats | 한눈에">
         <ProjectHead p={SE} sub="팀, 지표, 문제와 변경, 기술 선택" />
         {SE.brief.map(([k, xs], i) => <div key={k} className="brief"><h3 className={i ? '' : 'first'}>{k}</h3><Bul xs={xs} /></div>)}
         <Links xs={SE.links.filter(([l]) => ['서비스', '팀 저장소', 'API', 'Web'].includes(l))} />
       </Page>
 
       {/* 5. SaveEats 목표와 시도, 아키텍처 */}
-      <Page n={5} label="Project · SaveEats · 목표와 구조">
+      <Page n={5} label="Project | SaveEats | 목표와 구조">
         <ProjectHead p={SE} sub="목표, 시도, 아키텍처" />
         <div className="g2">
           <div><h3 className="first">목표</h3><Bul xs={SE.goal} /></div>
@@ -172,7 +172,7 @@ export default function Print() {
       </Page>
 
       {/* 6. SaveEats 결정의 근거 */}
-      <Page n={6} label="Project · SaveEats · 결정의 근거">
+      <Page n={6} label="Project | SaveEats | 결정의 근거">
         <ProjectHead p={SE} sub="결정의 근거" />
         <h3 className="first">상세</h3>
         <Topics xs={SE.details} />
@@ -180,7 +180,7 @@ export default function Print() {
 
       {/* 7 ~. SaveEats 트러블슈팅, 끝에 릴리즈 노트 */}
       {chunk(SE.troubleshooting, SE_TR).map((ts, i) => (
-        <Page key={i} n={7 + i} label="Project · SaveEats · 트러블슈팅">
+        <Page key={i} n={7 + i} label="Project | SaveEats | 트러블슈팅">
           <ProjectHead p={SE} sub={`트러블슈팅 ${SE.troubleshooting.length}건 (${i + 1}/${SE_TR.length})`} />
           <div className="trs">{ts.map(t => <Trouble key={t.issue} t={t} />)}</div>
           {i === SE_TR.length - 1 && <><h3>릴리즈 노트</h3>
@@ -189,7 +189,7 @@ export default function Print() {
       ))}
 
       {/* Turbom 개요 */}
-      <Page n={7 + SE_TR.length} label="Project · Turbom">
+      <Page n={7 + SE_TR.length} label="Project | Turbom">
         <ProjectHead p={TB} sub={TB.headline} />
         <p><b>{TB.overview}</b></p>
         <Stats xs={TB.metrics} />
@@ -204,14 +204,14 @@ export default function Print() {
       </Page>
 
       {chunk(TB.troubleshooting, TB_TR).map((ts, i) => (
-        <Page key={i} n={8 + SE_TR.length + i} label="Project · Turbom · 트러블슈팅">
+        <Page key={i} n={8 + SE_TR.length + i} label="Project | Turbom | 트러블슈팅">
           <ProjectHead p={TB} sub={`트러블슈팅 ${TB.troubleshooting.length}건 (${i + 1}/${TB_TR.length})`} />
           <div className="trs">{ts.map(t => <Trouble key={t.issue} t={t} />)}</div>
         </Page>
       ))}
 
       {/* Turbom 결정의 근거, 수상과 이전 프로젝트 */}
-      <Page n={TOTAL} label="Project · Turbom · 수상과 이전 프로젝트">
+      <Page n={TOTAL} label="Project | Turbom | 수상과 이전 프로젝트">
         <ProjectHead p={TB} sub="결정의 근거" />
         <div className="g2">{TB.details.map(d => <Det key={d[0]} d={d} />)}</div>
         {/* 칩이 장 바닥으로 밀리지 않게 감싼다 */}
@@ -221,7 +221,7 @@ export default function Print() {
         <div className="awards">{awards.map(([d, name, sub, prize]) => <div key={name}><span>{d}</span><div><b>{name}</b><small>{sub}</small></div><strong>{prize}</strong></div>)}</div>
         <h3>이전 프로젝트</h3>
         <div className="g3">{olderProjects.map(o => (
-          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} · {o.role}</div><p>{o.summary}</p><Bul xs={o.points} /><p className="muted">{o.tech.join(', ')}</p></div>
+          <div key={o.title} className="card"><h4>{o.title}</h4><div className="meta">{o.period} | {o.role}</div><p>{o.summary}</p><Bul xs={o.points} /><p className="muted">{o.tech.join(', ')}</p></div>
         ))}</div>
       </Page>
     </div>
@@ -250,12 +250,12 @@ h2 small { font-size: 14px; font-weight: 600; color: var(--mute); margin-left: 1
 h3 { font-size: 14px; font-weight: 800; color: var(--c); margin-top: 6px; padding-bottom: 3px; border-bottom: 1.5px solid var(--c) }
 h3.first { margin-top: 0 }
 h4 { font-size: 13.5px; font-weight: 700; line-height: 1.4 }
-h1, h2, h3, h4 { text-wrap: balance } p, li { text-wrap: pretty }
+h1, h2, h3, h4, p, li { text-align: left } h1, h2, h3, h4 { text-wrap: balance } p, li { text-wrap: pretty }
 b, strong { font-weight: 700 } .card b, li b, .tr b { color: var(--c) }
 em { font-style: normal; font-weight: 700; color: var(--c); font-size: 11px }
 small { display: block; font-size: 10.5px; color: var(--mute); font-weight: 500 }
 code { font-family: ui-monospace, Consolas, "Pretendard Variable", monospace; font-size: .9em; background: #f0f2f5; padding: 0 3px; border-radius: 3px }
-ul { padding-left: 16px; display: grid; gap: 2px } li::marker { color: var(--c) }
+ul { padding-left: 16px; display: grid; gap: 3px } li::marker { color: var(--c) }
 a { color: var(--c); text-decoration: none }
 .muted, .meta { color: var(--mute) } .meta { font-size: 11.5px }
 .hero { display: flex; gap: 20px; align-items: center }
@@ -269,10 +269,10 @@ a { color: var(--c); text-decoration: none }
 .stat.svc { border: 1.5px solid var(--c); background: #fff }
 .stat span { font-size: 10.5px; color: var(--mute); line-height: 1.35; display: block; margin-top: 2px }
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px }
-.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px }
 .card { border: 1px solid #e3e7ec; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px }
 .card p { font-size: 11.5px; line-height: 1.5 }
-.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px }
 .skills > div, .info > div { display: flex; flex-direction: column }
 .skills b { font-size: 12.5px } .skills span { font-size: 11.5px; color: var(--mute) }
 .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px }
@@ -287,7 +287,7 @@ a { color: var(--c); text-decoration: none }
 .tag { flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--c); background: var(--soft); border-radius: 999px; padding: 3px 10px }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 11.5px }
 .flow > em { width: 34px }
-.flow > span { border: 1px solid #d5dae1; border-radius: 8px; padding: 4px 9px; font-weight: 700; text-align: center }
+.flow > span { border: 1px solid #d5dae1; border-radius: 8px; padding: 4px 9px; font-weight: 700; text-align: left }
 .flow > span.key { border-color: var(--c); background: var(--soft) }
 .flow > i { font-style: normal; color: var(--mute); text-align: center; line-height: 1.1 }
 .flow > i small { font-size: 9.5px }
@@ -302,7 +302,7 @@ a { color: var(--c); text-decoration: none }
 .card h4 a { color: inherit; text-decoration: underline; text-decoration-color: #b9c7d8; text-underline-offset: 2px }
 .links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; font-weight: 600 }
 .links span { font-weight: 400; color: var(--mute) }
-.brief ul { gap: 4px } .brief li { line-height: 1.6 }
+.brief ul { gap: 3px } .brief li { line-height: 1.5 }
 .det .card p { font-size: 11.5px }
 .trs { display: grid; gap: 10px }
 .tr { border-left: 3px solid var(--c); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 3px }
